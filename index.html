@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>smartschedule — სასკოლო ცხრილები და გადანაცვლება</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand: #4a3be8;
+      --brand-hover: #3b2ed0;
+      --brand-soft: #eeecff;
+      --ink: #0f1117;
+      --muted: #5b6270;
+      --soft: #8b92a1;
+      --line: #e7e8ee;
+      --alt: #f6f6fa;
+      --dark: #0b0c10;
+      --dark-line: #23262f;
+      --on-dark: #9aa1af;
+      --ok-bg: #ecfdf3; --ok-ink: #166534;
+      --warn-bg: #fffbeb; --warn-ink: #92400e;
+      --err-bg: #fef2f2; --err-ink: #991b1b;
+      --wrap: 980px;
+      --nav-h: 64px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Noto Sans Georgian", -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #fff;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p { margin: 0; }
+    a { color: inherit; }
+    button { font-family: inherit; }
+    [hidden] { display: none !important; }
+
+    /* ---------- Navbar ---------- */
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 1px 12px rgba(15,17,23,.04);
+    }
+    .navbar-inner {
+      height: var(--nav-h);
+      max-width: 1240px; margin: 0 auto; padding: 0 24px;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; justify-self: start; }
+    .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--brand); display: grid; place-items: center; }
+    .brand-word { font-size: 1.45rem; font-style: italic; letter-spacing: -.04em; font-weight: 400; color: var(--ink); }
+    .brand-word b { font-weight: 800; color: var(--brand); }
+    .nav-menu { display: flex; align-items: center; gap: 6px; position: relative; }
+    .nav-link {
+      background: none; border: 1.5px solid transparent; border-radius: 8px;
+      padding: 8px 14px; font-size: .95rem; font-weight: 500; color: #2a2f3a;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .nav-link:hover { color: var(--brand); }
+    .nav-link.active { color: var(--brand); font-weight: 600; }
+    .nav-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+    .nav-right { display: flex; align-items: center; gap: 10px; justify-self: end; }
+    .more-wrap { position: relative; }
+    .more-panel {
+      position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+      min-width: 270px; background: #fff; border: 1px solid var(--line); border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(15,17,23,.12); padding: 8px;
+    }
+    .more-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%;
+      padding: 10px 12px; border: 0; background: none; border-radius: 8px; cursor: pointer;
+      font-size: .9rem; color: #2a2f3a; text-align: left;
+    }
+    .more-item:hover { background: var(--alt); }
+    .more-item small { color: var(--soft); font-size: .78rem; }
+    .chev { transition: transform .15s; }
+    .more-open .chev { transform: rotate(180deg); }
+    .burger { display: none; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px; cursor: pointer; }
+    .mobile-menu { display: none; border-top: 1px solid var(--line); background: #fff; padding: 8px 24px 16px; }
+    .mobile-menu button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 12px 0; font-size: 1rem; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .pill-info { font-size: .82rem; color: var(--muted); background: var(--alt); border: 1px solid var(--line); padding: 5px 12px; border-radius: 999px; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; border: 1px solid transparent;
+      font-size: .92rem; font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-outline { background: #fff; color: var(--ink); border-color: var(--line); }
+    .btn-outline:hover { background: var(--alt); }
+    .btn-ghost { background: none; color: var(--muted); }
+    .btn-ghost:hover { color: var(--ink); }
+    .btn-pill { border-radius: 999px; padding: 13px 22px; }
+    .btn-white { background: #fff; color: var(--ink); border-radius: 999px; padding: 12px 22px; }
+    .btn-white:hover { background: #ececf2; }
+    .btn-line-dark { background: transparent; color: #fff; border: 1px solid #3a3e4a; border-radius: 999px; padding: 12px 22px; }
+    .btn-line-dark:hover { background: #1a1c23; }
+    .btn-danger { background: var(--err-bg); color: var(--err-ink); border-color: #fecaca; padding: 9px 14px; font-size: .84rem; }
+    .btn[disabled] { opacity: .55; cursor: default; }
+    .btn-block { width: 100%; }
+
+    /* ---------- Layout ---------- */
+    .section { padding: 84px 24px; }
+    .section.alt { background: var(--alt); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .wrap { max-width: var(--wrap); margin: 0 auto; }
+    .rule { max-width: var(--wrap); margin: 0 auto; border: 0; border-top: 1px solid var(--line); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); margin-bottom: 18px; }
+    .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+    .h-xl { font-size: clamp(1.8rem, 3.6vw, 2.8rem); line-height: 1.1; font-weight: 800; letter-spacing: -.035em; }
+    .h-lg { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.12; font-weight: 800; letter-spacing: -.035em; }
+    .lead { font-size: 1.08rem; color: var(--muted); line-height: 1.7; }
+    .split { display: grid; grid-template-columns: 1fr 1.12fr; gap: 56px; align-items: center; }
+    .split-even { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .split-faq { display: grid; grid-template-columns: 1fr 1.25fr; gap: 56px; align-items: start; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      max-width: 740px;
+      margin: 0 auto;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+    /* ---------- Features ---------- */
+    .feat-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; margin-top: 30px; }
+    .feat-list div { padding: 13px 0; border-top: 1px solid var(--line); font-size: .93rem; color: #343a46; }
+    .feat-list div:nth-last-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .glow { position: relative; }
+    .glow::before { content: ""; position: absolute; inset: -22px; z-index: 0; border-radius: 28px;
+      background: linear-gradient(135deg, #ece9ff, #fdeef3 60%, #e8f7f0); filter: blur(10px); opacity: .85; }
+    .mock { position: relative; z-index: 1; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(40,30,120,.12); }
+    .mock-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+    .mock-head b { font-size: .98rem; }
+    .mock-head small { display: block; color: var(--soft); font-size: .76rem; }
+    .ok-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--ok-bg); color: var(--ok-ink); font-size: .76rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+    .ok-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #16a34a; }
+    .rules { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; background: #fdfbf3; border-bottom: 1px solid var(--line); }
+    .rules span { font-size: .72rem; color: #7a5b2a; background: #fbf1dd; border: 1px solid #f1e0bd; padding: 4px 10px; border-radius: 999px; }
+    .mock-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 16px 18px; }
+    .lesson b, .lesson span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mock-day { font-size: .68rem; font-weight: 700; letter-spacing: .08em; color: var(--soft); margin-bottom: 2px; }
+    .lesson { border-radius: 6px; border-left: 3px solid; padding: 7px 8px; font-size: .68rem; line-height: 1.25; min-height: 44px; }
+    .lesson b { display: block; font-weight: 700; }
+    .lesson span { opacity: .7; font-size: .66rem; }
+    .mock-foot { display: flex; justify-content: space-between; padding: 12px 18px; border-top: 1px solid var(--line); font-size: .76rem; color: var(--muted); }
+    .mock-foot + .bar { height: 3px; background: linear-gradient(90deg, #16a34a, #4ade80); }
+
+    /* audiences */
+    .aud { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 44px; }
+    .aud > div { padding: 0 32px; border-left: 1px solid var(--line); }
+    .aud > div:first-child { padding-left: 0; border-left: 0; }
+    .aud h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 18px; letter-spacing: -.01em; }
+    .aud ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .aud li { position: relative; padding-left: 16px; font-size: .93rem; color: #444b58; }
+    .aud li::before { content: ""; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--brand); }
+
+    /* ---------- Pricing ---------- */
+    .center { text-align: center; }
+    .center .lead { max-width: 560px; margin: 18px auto 0; }
+    .price-note { text-align: center; color: var(--soft); font-size: .86rem; margin-bottom: 26px; }
+    .plan { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 26px; display: flex; flex-direction: column; }
+    .plan.current { border: 2px solid var(--brand); padding: 25px; }
+    .plan-head { display: flex; align-items: center; gap: 12px; font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; }
+    .plan-ico { width: 34px; height: 34px; border-radius: 9px; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; }
+    .plan-desc { color: var(--muted); font-size: .9rem; min-height: 92px; }
+    .plan-price { font-size: 2.5rem; font-weight: 800; letter-spacing: -.04em; margin: 14px 0 4px; display: flex; align-items: baseline; gap: 8px; }
+    .plan-price small { font-size: .85rem; font-weight: 500; color: var(--soft); letter-spacing: 0; }
+    .plan-sub { color: var(--soft); font-size: .84rem; margin-bottom: 20px; }
+    .plan ul { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 11px; flex: 1; }
+    .plan li { position: relative; padding-left: 16px; font-size: .9rem; color: #343a46; }
+    .plan li::before { content: ""; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--brand); }
+    .plan .tag { font-size: .7rem; font-weight: 700; background: var(--brand-soft); color: var(--brand); padding: 3px 9px; border-radius: 999px; margin-left: auto; }
+    .compare { margin-top: 48px; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; }
+    .compare table { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 560px; }
+    .compare th, .compare td { padding: 14px 20px; border-bottom: 1px solid var(--line); text-align: center; }
+    .compare th:first-child, .compare td:first-child { text-align: left; color: #343a46; }
+    .compare thead th { background: var(--alt); font-weight: 700; }
+    .compare thead th:first-child { color: var(--muted); font-weight: 500; }
+    .compare tbody tr:last-child td { border-bottom: 0; }
+    .compare .grp td { background: #fff; color: var(--soft); font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 18px 20px 8px; border-bottom: 0; }
+    .yes { color: var(--brand); font-weight: 700; }
+    .no { color: #c4c8d2; }
+    .dark-banner { margin-top: 40px; background: var(--dark); color: #fff; border-radius: 16px; padding: 30px 34px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .dark-banner h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -.02em; }
+    .dark-banner p { color: var(--on-dark); font-size: .93rem; margin-top: 6px; max-width: 520px; }
+
+    /* ---------- Forms ---------- */
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
+    input, select, textarea {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+      background: #fff; color: var(--ink); font-size: .94rem; font-family: inherit;
+    }
+    input::placeholder, textarea::placeholder { color: #a3a9b6; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(74,59,232,.12); }
+
+    /* FAQ */
+    .faq { border-top: 1px solid var(--line); }
+    .faq-item { border-bottom: 1px solid var(--line); }
+    .faq-q { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: none; border: 0; padding: 20px 4px; font-size: 1rem; font-weight: 600; color: var(--ink); cursor: pointer; text-align: left; }
+    .faq-q .plus { color: var(--soft); font-size: 1.3rem; font-weight: 400; transition: transform .2s; flex: none; }
+    .faq-item.open .plus { transform: rotate(45deg); }
+    .faq-a { display: none; padding: 0 4px 20px; color: var(--muted); font-size: .94rem; max-width: 560px; }
+    .faq-item.open .faq-a { display: block; }
+
+    /* CTA + footer */
+    .cta { background: var(--dark); color: #fff; padding: 84px 24px 40px; }
+    .cta-row { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
+    .cta .h-lg { font-size: clamp(1.8rem, 3.6vw, 2.6rem); }
+    .cta p { color: var(--on-dark); font-size: 1.02rem; }
+    .cta-btns { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+    .cta-points { max-width: var(--wrap); margin: 56px auto 0; padding-top: 22px; border-top: 1px solid var(--dark-line); display: flex; gap: 34px; flex-wrap: wrap; color: var(--on-dark); font-size: .88rem; }
+    footer.footer { background: var(--dark); color: var(--on-dark); padding: 0 24px 28px; }
+    .footer-in { max-width: var(--wrap); margin: 0 auto; }
+    .footer-top { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 40px; padding: 70px 0 54px; font-size: .9rem; }
+    .footer-top h4 { margin: 0 0 18px; font-size: .72rem; font-weight: 700; letter-spacing: .14em; color: #737a89; text-transform: uppercase; }
+    .footer-top a, .footer-top button.flink { display: block; color: var(--on-dark); text-decoration: none; background: none; border: 0; padding: 0; margin-bottom: 13px; font: inherit; cursor: pointer; text-align: left; }
+    .footer-top a:hover, .footer-top button.flink:hover { color: #fff; }
+    .footer-brand .brand-word { color: #fff; }
+    .footer-brand .brand-word b { color: #fff; }
+    .footer-brand p { margin: 16px 0 18px; max-width: 320px; }
+    .footer-bottom { border-top: 1px solid var(--dark-line); padding-top: 24px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: #737a89; }
+
+    /* Floating widgets */
+    .chat { position: fixed; right: 24px; bottom: 24px; z-index: 45; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+    .chat-chips { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+    .chat-chip { background: #fff; color: var(--brand); border: 1px solid var(--brand); border-radius: 10px; padding: 9px 16px; font-size: .88rem; cursor: pointer; box-shadow: 0 4px 14px rgba(15,17,23,.08); }
+    .chat-chip:hover { background: var(--brand-soft); }
+    .chat-bubble { position: relative; width: 52px; height: 52px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; border: 0; cursor: pointer; box-shadow: 0 8px 22px rgba(74,59,232,.4); }
+    .chat-bubble .badge-dot { position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; border-radius: 50%; background: #b91c1c; font-size: .7rem; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; }
+
+    /* ---------- Modal ---------- */
+    .modal-bg { position: fixed; inset: 0; z-index: 80; background: rgba(11,12,16,.55); backdrop-filter: blur(3px); display: grid; place-items: center; padding: 20px; }
+    .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 420px; padding: 28px; position: relative; box-shadow: 0 30px 80px rgba(0,0,0,.3); max-height: 92vh; overflow-y: auto; }
+    .modal h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4px; }
+    .modal .sub { color: var(--muted); font-size: .9rem; margin-bottom: 20px; }
+    .modal-x { position: absolute; top: 14px; right: 14px; background: none; border: 0; font-size: 1.5rem; color: var(--soft); cursor: pointer; line-height: 1; }
+    .switch { text-align: center; margin-top: 16px; font-size: .88rem; color: var(--muted); }
+    .switch button { background: none; border: 0; color: var(--brand); font-weight: 600; cursor: pointer; font-size: inherit; }
+
+    /* ---------- App workspace & school board grid ---------- */
+    .app-head { margin-bottom: 30px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+    .card + .card { margin-top: 16px; }
+    .card-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 14px; letter-spacing: -.01em; }
+    .stack > * + * { margin-top: 16px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--alt); color: var(--muted); font-size: .84rem; font-weight: 600; cursor: pointer; user-select: none; }
+    .chip.active { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+    .chip.static { cursor: default; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    table.data { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    table.data th, table.data td { padding: 9px 10px; border-bottom: 1px solid var(--line); border-right: 1px solid #f0f1f6; text-align: left; vertical-align: top; }
+    table.data th:last-child, table.data td:last-child { border-right: 0; }
+    table.data th { background: var(--alt); color: var(--ink); font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+    table.data tr:last-child td { border-bottom: 0; }
+    .day-band td { background: #f2f3fa; color: var(--brand); font-weight: 800; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+    .slot-slot { width: 64px; white-space: nowrap; font-weight: 700; color: var(--muted); background: #fafafe; }
+    .board-cell {
+      width: 100%; min-width: 126px; min-height: 50px; border-radius: 7px; border: 1px dashed #d6d9e4;
+      background: #fcfcfd; padding: 6px 8px; text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: center; gap: 2px;
+      transition: border-color .15s, background .15s, transform .1s;
+    }
+    .board-cell:hover { border-color: var(--brand); background: var(--brand-soft); }
+    .board-cell.filled { border-style: solid; border-left-width: 3px; }
+    .board-cell b { font-size: .78rem; display: block; line-height: 1.25; }
+    .board-cell span { font-size: .7rem; opacity: .82; display: block; line-height: 1.2; }
+    .board-cell .add-hint { font-size: .7rem; color: var(--soft); font-weight: 600; }
+    .sub-pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: .68rem; font-weight: 700; background: var(--warn-bg); color: var(--warn-ink); margin-top: 2px; }
+    .empty { padding: 14px; color: var(--soft); font-size: .86rem; }
+    .alert { padding: 11px 15px; border-radius: 10px; font-size: .88rem; margin-bottom: 14px; }
+    .alert-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .alert-err { background: var(--err-bg); color: var(--err-ink); }
+    .alert-info { background: var(--brand-soft); color: var(--ink); }
+    .row { display: flex; gap: 8px; }
+    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .head-row .card-title { margin: 0; }
+    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+    .seg button { background: #fff; border: 0; padding: 7px 14px; font-size: .84rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .seg button.on { background: var(--brand); color: #fff; }
+    .app-split { display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px; align-items: start; }
+    .wrap-wide { max-width: 1240px; margin: 0 auto; }
+
+    .split > *, .split-even > *, .split-2 > *, .split-faq > *, .grid-2 > *, .grid-3 > *, .app-split > *, .cta-row > * { min-width: 0; }
+    .btn { white-space: nowrap; }
+
+    @media (max-width: 960px) {
+      .navbar-inner { grid-template-columns: auto 1fr; }
+      .nav-menu { display: none; }
+      .burger { display: inline-flex; }
+      .nav-right .hide-sm { display: none; }
+      .mobile-menu.open { display: block; }
+      .split, .split-faq, .cta-row, .app-split, .split-even { grid-template-columns: 1fr; gap: 36px; }
+      .grid-2 {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+        margin: 0 auto;
+      }
+      .grid-3 { grid-template-columns: 1fr; }
+      .aud { grid-template-columns: 1fr; gap: 32px; }
+      .aud > div { padding: 0; border-left: 0; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .footer-brand { grid-column: 1 / -1; }
+      .section { padding: 60px 20px; }
+      .chat-chips { display: none; }
+    }
+    @media (max-width: 520px) {
+      .feat-list, .split-2 { grid-template-columns: 1fr; }
+      .navbar-inner { padding: 0 16px; }
+      .navbar .btn { padding: 8px 12px; font-size: .85rem; }
+      .brand-word { font-size: 1.2rem; }
+      .chat { right: 16px; bottom: 16px; }
+    }
+</style>
+</head>
+<body>
+
+  <!-- ===== Navbar ===== -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="#" class="brand" onclick="window.scrollTo({top:0});return false;" aria-label="smartschedule">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.6" fill="#fff"/><rect x="9" y="1" width="6" height="6" rx="1.6" fill="#fff" opacity=".6"/><rect x="1" y="9" width="6" height="6" rx="1.6" fill="#fff" opacity=".6"/><rect x="9" y="9" width="6" height="6" rx="1.6" fill="#fff"/></svg>
+        </span>
+        <span class="brand-word">smart<b>schedule</b></span>
+      </a>
+
+      <nav class="nav-menu" id="navMenu" aria-label="მთავარი ნავიგაცია"></nav>
+
+      <div class="nav-right" id="navRight"></div>
+    </div>
+    <div class="mobile-menu" id="mobileMenu"></div>
+  </header>
+
+  <main>
+    <!-- ================= GUEST: marketing sections ================= -->
+    <div id="guestPages">
+      <section id="features" class="section">
+        <div class="wrap split">
+          <div>
+            <div class="eyebrow">ცხრილები</div>
+            <h1 class="h-xl">სასკოლო ცხრილი — წუთებში, გაცდენისას კი წამებში</h1>
+            <p class="lead" style="margin-top:22px;">
+              დაამატეთ კლასები, მასწავლებლები და გაკვეთილები — ააწყვეთ ცხრილი პირდაპირ სასკოლო დაფაზე თითოეული კლასის, საგნისა და მასწავლებლის მითითებით, ან გამოიყენეთ ავტომატური შედგენა და გაცდენების გადაწყობა.
+            </p>
+            <div class="feat-list">
+              <div>კონფლიქტების ავტომატური თავიდან აცილება</div>
+              <div>სამუშაო დღეების არჩევა</div>
+              <div>კლასების ბუნებრივი დალაგება (Iა, Iბ, IIა...)</div>
+              <div>საგნისა და მასწავლებლის პირდაპირი ჩასმა ცხრილში</div>
+              <div>არმყოფი მასწავლებლის ჩანაცვლება</div>
+              <div>დაფის მატრიცისა და სიის ხედი</div>
+            </div>
+            <div style="display:flex;gap:12px;margin-top:32px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-pill" onclick="openAuth('signup')">დაიწყეთ უფასოდ →</button>
+              <button class="btn btn-outline btn-pill" onclick="scrollToId('pricing')">პაკეტები</button>
+            </div>
+          </div>
+          <div class="glow">
+            <div class="mock" aria-hidden="true">
+              <div class="mock-head">
+                <div><b>Iა კლასი</b><small>კვირის ხედი</small></div>
+                <span class="ok-pill">კონფლიქტების გარეშე</span>
+              </div>
+              <div class="rules">
+                <span>საგანი + მასწავლებელი თითო უჯრაში</span>
+                <span>კონფლიქტების გარეშე</span>
+              </div>
+              <div class="mock-grid" id="mockGrid"></div>
+              <div class="mock-foot"><span>ყველა პირობა დაცულია</span><span>25 / 25 გაკვეთილი განთავსდა</span></div>
+              <div class="bar"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="rule" />
+
+      <section id="audience" class="section">
+        <div class="wrap">
+          <div class="eyebrow">ვისთვის არის</div>
+          <h2 class="h-lg">ერთი ცხრილი — სამი აუდიტორია</h2>
+          <div class="aud">
+            <div>
+              <h3>ადმინისტრაციისთვის</h3>
+              <ul>
+                <li>ცხრილის შედგენას ათჯერ ნაკლები დრო სჭირდება</li>
+                <li>მასწავლებლებისა და გაკვეთილების ერთიანი ბაზა</li>
+                <li>გადახდებისა და პაკეტის ისტორია თვალსაჩინოდ</li>
+              </ul>
+            </div>
+            <div>
+              <h3>მასწავლებლებისთვის</h3>
+              <ul>
+                <li>გაკვეთილები განაწილებულია დღეებსა და გაკვეთილის ნომრებზე</li>
+                <li>ერთ დროს ორ კლასში ყოფნა გამორიცხულია</li>
+                <li>ჩანაცვლება ჩანს ცხრილში აღნიშვნით</li>
+              </ul>
+            </div>
+            <div>
+              <h3>მოსწავლეებისთვის</h3>
+              <ul>
+                <li>თითო კლასის გასაგები კვირის ცხრილი</li>
+                <li>გაცდენისას ცხრილში გაკვეთილი არ იკარგება</li>
+                <li>ცვლილებები მყისიერად აისახება</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= AUTHED: workspace ================= -->
+    <div id="appPages" hidden>
+      <section id="secSchedule" class="section" style="padding-bottom:56px;">
+        <div class="wrap-wide">
+          <div class="app-head">
+            <div class="eyebrow">სამუშაო სივრცე</div>
+            <h2 class="h-lg">გაკვეთილების ცხრილი და კლასების მართვა</h2>
+          </div>
+          <div id="sysMsg"></div>
+
+          <div class="app-split">
+            <div class="stack">
+              <div class="card">
+                <div class="card-title">სკოლა და სამუშაო დღეები</div>
+                <div class="field">
+                  <label for="selSchool">აქტიური სკოლა</label>
+                  <select id="selSchool" onchange="onSchoolChange(this.value)"></select>
+                </div>
+                <div class="field">
+                  <label>სამუშაო დღეები</label>
+                  <div class="chips" id="weekdaysBox" style="margin-bottom:12px;"></div>
+                  <button type="button" class="btn btn-outline" onclick="onSaveWeekdays()">დღეების შენახვა</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">კლასის დამატება (სვეტი ცხრილში)</div>
+                <form class="row" onsubmit="onAddGrade(event)" style="margin-bottom:12px;">
+                  <input id="inGrade" placeholder="მაგ: Iა, Iბ, IIა, XII" required />
+                  <button class="btn btn-primary">დამატება</button>
+                </form>
+                <div class="chips" id="gradesOut" style="margin-bottom:12px;"></div>
+                <div class="row" id="delGradeRow">
+                  <select id="selDelGrade"></select>
+                  <button type="button" class="btn btn-danger" onclick="onDelGrade()">წაშლა</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">მასწავლებლები</div>
+                <form onsubmit="onAddTeacher(event)" style="margin-bottom:14px;">
+                  <div class="split-2">
+                    <div class="field"><label for="inTeacherName">სახელი და გვარი</label><input id="inTeacherName" placeholder="მაგ: ნინო ბერიძე" required /></div>
+                    <div class="field"><label for="inTeacherSub">საგანი (რამდენიმე: მძიმით ან /)</label><input id="inTeacherSub" placeholder="მაგ: მათემატიკა, ფიზიკა" required /></div>
+                  </div>
+                  <button class="btn btn-primary btn-block">მასწავლებლის დამატება</button>
+                </form>
+                <div class="table-wrap" id="teachersOut" style="margin-bottom:10px;"></div>
+                <div class="row" id="delTeacherRow">
+                  <select id="selDelTeacher"></select>
+                  <button type="button" class="btn btn-danger" onclick="onDelTeacher()">წაშლა</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">კვირის გაკვეთილების დამატება</div>
+                <form onsubmit="onAddLesson(event)" style="margin-bottom:14px;">
+                  <div class="split-2">
+                    <div class="field"><label for="selLessonGrade">კლასი</label><select id="selLessonGrade"></select></div>
+                    <div class="field"><label for="selLessonTeacher">მასწავლებელი</label><select id="selLessonTeacher"></select></div>
+                  </div>
+                  <div class="split-2">
+                    <div class="field"><label for="inLessonSub">საგანი</label><input id="inLessonSub" required /></div>
+                    <div class="field"><label for="inLessonCount">რაოდენობა კვირაში</label><input id="inLessonCount" type="number" min="1" max="12" value="2" required /></div>
+                  </div>
+                  <div class="field">
+                    <label>სასურველი დღეები (ცარიელი = ყველა)</label>
+                    <div class="chips" id="lessonDaysBox"></div>
+                  </div>
+                  <button class="btn btn-primary btn-block">გაკვეთილის დამატება</button>
+                </form>
+                <div class="table-wrap" id="lessonsOut" style="margin-bottom:10px;"></div>
+                <div class="row" id="delLessonRow">
+                  <select id="selDelLesson"></select>
+                  <button type="button" class="btn btn-danger" onclick="onDelLesson()">წაშლა</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="head-row">
+                <div>
+                  <div class="card-title">გაკვეთილების ცხრილი (დაფა)</div>
+                  <small style="color:var(--soft);font-size:.8rem;">დააჭირეთ ნებისმიერ კლასისა და დროის უჯრას მასწავლებლისა და საგნის ჩასასმელად ან შესაცვლელად.</small>
+                </div>
+                <div class="row" style="align-items:center;flex-wrap:wrap;">
+                  <div class="seg" id="schedTools" hidden>
+                    <button type="button" id="modeMat" class="on" onclick="setView('matrix')">დაფა (მატრიცა)</button>
+                    <button type="button" id="modeLst" onclick="setView('list')">სია</button>
+                  </div>
+                  <button type="button" class="btn btn-outline" onclick="onSaveBoard()">ცხრილის შენახვა</button>
+                  <button type="button" class="btn btn-primary" onclick="onGenerate()">ავტო-შედგენა</button>
+                </div>
+              </div>
+              <div id="scheduleOut"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="secAbsence" class="section alt">
+        <div class="wrap-wide">
+          <div class="app-head" style="max-width:680px;">
+            <div class="eyebrow">გაცდენები</div>
+            <h2 class="h-lg">არმყოფი მასწავლებლის არჩევა და გადანაცვლება</h2>
+            <p class="lead" style="margin-top:14px;">აირჩიეთ მასწავლებელი და დღე — ქვემოთ გამოჩნდება მხოლოდ მითითებული დღის გადანაცვლებული ცხრილი.</p>
+          </div>
+          <div class="card" style="margin-bottom:20px;">
+            <div class="split-2">
+              <div class="field"><label for="absentSelect">არმყოფი მასწავლებელი</label>
+                <select id="absentSelect"><option value="">— აირჩიეთ მასწავლებელი —</option></select></div>
+              <div class="field"><label>რომელ დღეს (ცარიელი = ყველა დღე)</label>
+                <div class="chips" id="absDaysBox"></div></div>
+            </div>
+            <button type="button" class="btn btn-outline" onclick="onAddAbsence()">+ არმყოფის დამატება</button>
+            <div class="chips" id="absList" style="margin:14px 0;"></div>
+            <div class="field"><label for="absenceNote">ან აღწერეთ ტექსტით (არასავალდებულო)</label>
+              <input id="absenceNote" placeholder="მაგ: ნინო ბერიძე ოთხშაბათს არ მოდის" /></div>
+            <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.88rem;">
+              <input type="checkbox" id="absSave" style="width:auto;" /> შედეგის შენახვა ძირითად ცხრილად
+            </label>
+            <div style="margin-top:14px;"><button type="button" class="btn btn-primary" onclick="onReschedule()">ცხრილის გადაწყობა</button></div>
+          </div>
+          <div id="rescheduleNote"></div>
+          <div class="card">
+            <div class="card-title" id="updTitle">გადანაცვლებული ცხრილი</div>
+            <div id="updOut"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= PRICING (shared) ================= -->
+    <section id="pricing" class="section">
+      <div class="wrap">
+        <div class="center">
+          <div class="eyebrow">პაკეტები</div>
+          <h2 class="h-xl">მარტივი ფასები ყველა ზომის სკოლისთვის</h2>
+          <p class="lead">დაიწყეთ უფასო პაკეტით და გადადით Pro-ზე, როცა დაგჭირდებათ ულიმიტო დინამიკური გადანაცვლება და ჩანაცვლება.</p>
+        </div>
+        <p class="price-note" style="margin-top:44px;">ფასები მითითებულია ლარებში (₾), წელიწადში.</p>
+        <div class="grid-2" id="plansOut"></div>
+        <div class="dark-banner" id="bannerOut">
+          <div>
+            <h3>გჭირდებათ განსაკუთრებული პირობები?</h3>
+            <p>სკოლების ქსელისთვის ან სპეციფიკური მოთხოვნებისთვის შეარჩიეთ შესაბამისი პაკეტი ან დაიწყეთ ანგარიში.</p>
+          </div>
+          <button class="btn btn-white" onclick="openAuth('signup')">დაწყება</button>
+        </div>
+
+        <div id="checkoutBlock" hidden style="margin-top:48px;">
+          <div class="split-even">
+            <div class="card">
+              <div class="card-title">გადახდის ფორმა</div>
+              <form onsubmit="onCheckout(event)">
+                <div class="field"><label for="selPlan">პაკეტი</label><select id="selPlan"></select></div>
+                <div class="field"><label for="inCard">ბარათის ნომერი</label><input id="inCard" inputmode="numeric" placeholder="4111 2222 3333 4444" maxlength="19" required /></div>
+                <button class="btn btn-primary">გადახდის დადასტურება</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-title">გადახდების ისტორია</div>
+              <div class="table-wrap" id="paymentsOut"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- ================= FAQ ================= -->
+    <section id="faq" class="section alt">
+      <div class="wrap split-faq">
+        <div>
+          <div class="eyebrow">კითხვები</div>
+          <h2 class="h-lg">ხშირად დასმული კითხვები</h2>
+        </div>
+        <div class="faq" id="faqOut"></div>
+      </div>
+    </section>
+
+    <!-- ================= CTA ================= -->
+    <section class="cta" id="ctaSection">
+      <div class="cta-row">
+        <h2 class="h-lg">დაუბრუნეთ სკოლას ცხრილის კვირა.</h2>
+        <div>
+          <p>შეწყვიტეთ ცხრილის ხელით გადაკეთება ყოველ გაცდენაზე.</p>
+          <div class="cta-btns">
+            <button class="btn btn-white" id="ctaMain" onclick="openAuth('signup')">დაიწყეთ უფასოდ →</button>
+            <button class="btn btn-line-dark" onclick="scrollToId('pricing')">პაკეტები</button>
+          </div>
+        </div>
+      </div>
+      <div class="cta-points"><span>უფასო პაკეტი</span><span>ინსტალაციის გარეშე</span><span>მუშაობს ბრაუზერში</span></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-in">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="brand-word" style="font-size:1.4rem;">smart<b>schedule</b></div>
+          <p>სასკოლო ცხრილების შედგენა, გაცდენების გადანაცვლება და პაკეტები ერთ სივრცეში.</p>
+        </div>
+        <div>
+          <h4>პროდუქტი</h4>
+          <button class="flink" onclick="goNav('features')">შესაძლებლობები</button>
+          <button class="flink" onclick="scrollToId('pricing')">პაკეტები</button>
+          <button class="flink" onclick="scrollToId('audience')">ვისთვის არის</button>
+        </div>
+        <div>
+          <h4>რესურსები</h4>
+          <button class="flink" onclick="scrollToId('faq')">ხშირი კითხვები</button>
+        </div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 smartschedule. ყველა უფლება დაცულია.</span><span>სასკოლო ცხრილების პლატფორმა</span></div>
+    </div>
+  </footer>
+
+  <!-- Floating chat chips -->
+  <div class="chat">
+    <div class="chat-chips" id="chatChips">
+      <button class="chat-chip" onclick="openAuth('signup')">დაწყება უფასოდ</button>
+      <button class="chat-chip" onclick="scrollToId('pricing')">პაკეტის არჩევა</button>
+      <button class="chat-chip" onclick="scrollToId('faq')">კითხვები</button>
+    </div>
+    <button class="chat-bubble" aria-label="დახმარება" onclick="toggleChips()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+      <span class="badge-dot">1</span>
+    </button>
+  </div>
+
+  <!-- Auth modal -->
+  <div class="modal-bg" id="authModal" hidden onclick="if(event.target===this)closeAuth()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-x" onclick="closeAuth()" aria-label="დახურვა">×</button>
+      <h2 id="authTitle">შესვლა</h2>
+      <p class="sub" id="authSub">შედით თქვენს სკოლის ანგარიშში.</p>
+      <div id="authMsg"></div>
+      <form onsubmit="onAuthSubmit(event)">
+        <div id="signupFields" hidden>
+          <div class="field"><label for="inSchoolTitle">სკოლის დასახელება</label><input id="inSchoolTitle" placeholder="მაგ: თბილისის №12 სკოლა" /></div>
+          <div class="field"><label for="inCity">ქალაქი</label><input id="inCity" placeholder="თბილისი" /></div>
+        </div>
+        <div class="field"><label for="inEmail">ელფოსტა</label><input id="inEmail" type="email" placeholder="school@example.ge" required /></div>
+        <div class="field"><label for="inPassword">პაროლი</label><input id="inPassword" type="password" placeholder="მინიმუმ 4 სიმბოლო" required /></div>
+        <button class="btn btn-primary btn-block btn-pill" id="authSubmitBtn">შესვლა</button>
+      </form>
+      <div class="switch" id="authSwitch"></div>
+    </div>
+  </div>
+
+  <!-- Cell edit modal -->
+  <div class="modal-bg" id="cellModal" hidden onclick="if(event.target===this)closeCellModal()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cellModalTitle">
+      <button class="modal-x" onclick="closeCellModal()" aria-label="დახურვა">×</button>
+      <h2 id="cellModalTitle">გაკვეთილის რედაქტირება</h2>
+      <p class="sub" id="cellModalSub"></p>
+      <div id="cellModalErr"></div>
+      <form onsubmit="onSaveCellModal(event)">
+        <div class="field">
+          <label for="cellTeacherSelect">მასწავლებელი</label>
+          <select id="cellTeacherSelect" onchange="onCellTeacherChange()"></select>
+        </div>
+        <div class="field">
+          <label for="cellSubjectSelect">საგანი</label>
+          <select id="cellSubjectSelect" onchange="onCellSubjectSelectChange()"></select>
+          <input id="cellSubjectInput" style="margin-top:8px;" placeholder="ჩაწერეთ საგანი" hidden />
+        </div>
+        <div class="row" style="margin-top:18px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">უჯრაში ჩასმა</button>
+          <button type="button" class="btn btn-danger" onclick="onClearCellModal()">გასუფთავება</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DAYS = ["ორშაბათი", "სამშაბათი", "ოთხშაბათი", "ხუთშაბათი", "პარასკევი"];
+    const PERIODS = [1, 2, 3, 4, 5, 6, 7];
+    const ROMAN_VAL = {
+      I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6,
+      VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12
+    };
+    const FALLBACK_PLANS = [
+      { id: "free", name: "Free", price_gel: 0, max_classes: 999999, max_teachers: 999999, features: ["3 გადანაცვლების უფლება"] },
+      { id: "pro", name: "Pro", price_gel: 50, max_classes: 999999, max_teachers: 999999, features: ["ულიმიტო კლასები", "ულიმიტო მასწავლებლები", "დინამიკური გადანაცვლება და ჩანაცვლება ულიმიტოდ"] }
+    ];
+    const PLAN_DESC = {
+      free: "დაიწყეთ და შეადგინეთ ცხრილი უფასოდ, ისე დიდხანს, როგორც გჭირდებათ.",
+      pro: "ყოველდღიური მუშაობისთვის — ულიმიტო კლასები და მასწავლებლები, დინამიკური ჩანაცვლებით."
+    };
+    const PLAN_ICONS = {
+      free: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9zm5-5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>',
+      pro: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>'
+    };
+    const FAQS = [
+      ["როგორ დავიწყო მუშაობა?", "დააჭირეთ „დაიწყეთ უფასოდ“, დაარეგისტრირეთ სკოლა, დაამატეთ კლასები და მასწავლებლები — ცხრილში პირდაპირ უჯრებში ჩასვამთ მასწავლებელს და საგანს ან დააჭერთ „ავტო-შედგენას“."],
+      ["რით განსხვავდება პაკეტები ერთმანეთისგან?", "Free პაკეტი მოიცავს 3 გადანაცვლების უფლებას, ხოლო Pro პაკეტი გთავაზობთ დინამიკურ გადანაცვლებასა და ჩანაცვლებას ულიმიტოდ."],
+      ["როგორ მუშაობს არმყოფი მასწავლებლის ჩანაცვლება?", "ჩამოსაშლელი სიიდან ირჩევთ მასწავლებელს, რომელიც ვერ მოდის. სისტემა იმავე საგნის სხვა მასწავლებელს ეძებს, ხოლო თუ ასეთი არ არის — თავისუფალ მასწავლებელს."],
+    ];
+    const SUBJ_COLORS = [
+      ["#eef0ff", "#4a3be8", "#2b2a7a"], ["#e8f7ef", "#16a34a", "#14532d"], ["#fff1e6", "#ea7a1a", "#7c3a06"],
+      ["#fff8dc", "#ca9a04", "#6b4f00"], ["#ffe9ee", "#e11d48", "#7f1230"], ["#e6f6fb", "#0891b2", "#0c4a5c"],
+      ["#f4ecff", "#9333ea", "#4c1d7a"], ["#eef3e6", "#65a30d", "#365314"]
+    ];
+
+    let authMode = "login";
+    let state = null;
+    let plansPublic = FALLBACK_PLANS;
+    let viewMode = "matrix";
+    let draftDays = [...DAYS];
+    let draftLessonDays = [];
+    let boardRows = [];
+    let rescheduleOut = null;
+    let activeRescheduleDays = [];
+    let absList = [];
+    let draftAbsDays = [];
+    let moreOpen = false;
+    let authBusy = false;
+    let editingSlot = null;
+
+    const $ = id => document.getElementById(id);
+    const isAuthed = () => Boolean(state && state.authenticated);
+
+    function esc(v) {
+      return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function classSortKey(label) {
+      const s = String(label || "").trim().toUpperCase();
+      const rm = s.match(/^(XII|XI|X|IX|VIII|VII|VI|V|IV|III|II|I)(.*)$/);
+      if (rm) return [0, ROMAN_VAL[rm[1]], rm[2].trim()];
+      const dm = s.match(/^(\d+)(.*)$/);
+      if (dm) return [0, Number(dm[1]), dm[2].trim()];
+      return [1, 999, s];
+    }
+    function sortClasses(list) {
+      return [...(list || [])].sort((a, b) => {
+        const ka = classSortKey(a), kb = classSortKey(b);
+        if (ka[0] !== kb[0]) return ka[0] - kb[0];
+        if (ka[1] !== kb[1]) return ka[1] - kb[1];
+        return ka[2].localeCompare(kb[2], "ka");
+      });
+    }
+    function subjColor(subject) {
+      let h = 0;
+      for (const ch of String(subject).trim().toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      return SUBJ_COLORS[h % SUBJ_COLORS.length];
+    }
+    function lessonStyle(subject) {
+      const [bg, bd, ink] = subjColor(subject);
+      return `background:${bg};border-left-color:${bd};color:${ink};`;
+    }
+
+    async function req(url, method = "GET", body = null) {
+      const opts = { method, headers: { "Content-Type": "application/json" }, credentials: "include" };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { const e = new Error(data.error || `HTTP ${res.status}`); e.data = data; e.status = res.status; throw e; }
+      return data;
+    }
+
+    function setNotice(msg, kind = "ok") {
+      const el = $("sysMsg");
+      if (!el) return;
+      if (!msg) { el.innerHTML = ""; return; }
+      const cls = kind === "err" ? "alert-err" : kind === "info" ? "alert-info" : "alert-ok";
+      el.innerHTML = `<div class="alert ${cls}">${esc(msg)}</div>`;
+      clearTimeout(setNotice._t);
+      setNotice._t = setTimeout(() => { if (el) el.innerHTML = ""; }, 5000);
+    }
+
+    function scrollToId(id) {
+      moreOpen = false; renderNav(); closeMobile();
+      const el = $(id);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }
+    function goNav(id) { scrollToId(id); }
+    function closeMobile() { $("mobileMenu")?.classList.remove("open"); }
+    function toggleMobile() { $("mobileMenu")?.classList.toggle("open"); }
+    function toggleMore(e) { e && e.stopPropagation(); moreOpen = !moreOpen; renderNav(); }
+
+    function hasSchedule() {
+      return Boolean((boardRows && boardRows.length) || (state && state.activeSchool && state.activeSchool.schedule && state.activeSchool.schedule.length));
+    }
+
+    function navItems() {
+      return isAuthed()
+        ? [["secSchedule", "ცხრილი"], ...(hasSchedule() ? [["secAbsence", "გაცდენა"]] : []), ["pricing", "პაკეტები"]]
+        : [["features", "შესაძლებლობები"], ["pricing", "პაკეტები"]];
+    }
+
+    function renderNav() {
+      const items = navItems();
+      const more = isAuthed() ? "" : `
+        <div class="more-wrap ${moreOpen ? "more-open" : ""}">
+          <button type="button" class="nav-link" onclick="toggleMore(event)" aria-expanded="${moreOpen}">მეტი
+            <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          ${moreOpen ? `<div class="more-panel">
+            <button class="more-item" onclick="scrollToId('audience')">ვისთვის არის <small>აუდიტორია</small></button>
+            <button class="more-item" onclick="scrollToId('faq')">ხშირი კითხვები <small>პასუხები</small></button>
+          </div>` : ""}
+        </div>`;
+      if ($("navMenu")) {
+        $("navMenu").innerHTML = items.map(([id, label]) =>
+          `<button type="button" class="nav-link" data-sec="${id}" onclick="scrollToId('${id}')">${label}</button>`).join("") + more;
+      }
+
+      if ($("mobileMenu")) {
+        $("mobileMenu").innerHTML = items.map(([id, label]) =>
+          `<button type="button" onclick="scrollToId('${id}')">${label}</button>`).join("") +
+          (isAuthed() ? "" : `<button type="button" onclick="scrollToId('faq')">ხშირი კითხვები</button>`);
+      }
+
+      if ($("navRight")) {
+        if (isAuthed()) {
+          const school = state.activeSchool;
+          $("navRight").innerHTML = `
+            <span class="pill-info hide-sm">${esc(school ? school.name : state.user.schoolTitle)}</span>
+            <span class="pill-info hide-sm">პაკეტი: <strong>${esc(state.user.plan.name)}</strong></span>
+            <button type="button" class="btn btn-outline" onclick="onLogout()">გასვლა</button>
+            <button type="button" class="burger" onclick="toggleMobile()" aria-label="მენიუ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`;
+        } else {
+          $("navRight").innerHTML = `
+            <button type="button" class="btn btn-ghost hide-sm" onclick="openAuth('login')">შესვლა</button>
+            <button type="button" class="btn btn-primary" onclick="openAuth('signup')">დაწყება →</button>
+            <button type="button" class="burger" onclick="toggleMobile()" aria-label="მენიუ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`;
+        }
+      }
+      updateSpy();
+    }
+
+    function updateSpy() {
+      const ids = navItems().map(x => x[0]);
+      let current = null;
+      for (const id of ids) {
+        const el = $(id);
+        if (el && el.getBoundingClientRect().top <= 140) current = id;
+      }
+      document.querySelectorAll("#navMenu .nav-link[data-sec]").forEach(b =>
+        b.classList.toggle("active", b.dataset.sec === current));
+    }
+    window.addEventListener("scroll", updateSpy, { passive: true });
+    document.addEventListener("click", () => { if (moreOpen) { moreOpen = false; renderNav(); } });
+
+    /* ---------- Auth modal ---------- */
+    function openAuth(mode) { setAuthMode(mode); $("authModal").hidden = false; setTimeout(() => (mode === "signup" ? $("inSchoolTitle") : $("inEmail")).focus(), 30); }
+    function closeAuth() { $("authModal").hidden = true; if ($("authMsg")) $("authMsg").innerHTML = ""; }
+    function setAuthMode(mode) {
+      authMode = mode;
+      const signup = mode === "signup";
+      $("signupFields").hidden = !signup;
+      $("inPassword").value = "";
+      $("authTitle").textContent = signup ? "სკოლის რეგისტრაცია" : "შესვლა";
+      $("authSub").textContent = signup ? "შექმენით ანგარიში და დაიწყეთ უფასო პაკეტით." : "შედით თქვენს სკოლის ანგარიშში.";
+      $("authSubmitBtn").textContent = signup ? "რეგისტრაცია" : "შესვლა";
+      if ($("authMsg")) $("authMsg").innerHTML = "";
+      if ($("authSwitch")) {
+        $("authSwitch").innerHTML = signup
+          ? `უკვე გაქვთ ანგარიში? <button type="button" onclick="setAuthMode('login')">შესვლა</button>`
+          : `ახალი ხართ? <button type="button" onclick="setAuthMode('signup')">სკოლის რეგისტრაცია</button>`;
+      }
+    }
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeAuth(); closeCellModal(); } });
+
+    async function onAuthSubmit(e) {
+      e.preventDefault();
+      if (authBusy) return;
+      authBusy = true;
+      const btn = $("authSubmitBtn");
+      btn.disabled = true;
+
+      const email = $("inEmail").value.trim();
+      const password = $("inPassword").value;
+      try {
+        const payload = authMode === "login"
+          ? { email, password }
+          : { email, password, school_name: $("inSchoolTitle").value.trim(), city: $("inCity").value.trim() };
+        state = await req(authMode === "login" ? "/api/auth/login" : "/api/auth/signup", "POST", payload);
+        rescheduleOut = null;
+        activeRescheduleDays = [];
+        absList = [];
+        syncBoardFromState();
+        $("inPassword").value = "";
+        closeAuth();
+        renderAll();
+        window.scrollTo({ top: 0 });
+      } catch (err) {
+        if (authMode === "signup" && err.status === 409) {
+          setAuthMode("login");
+          $("inEmail").value = email;
+          $("authMsg").innerHTML = `<div class="alert alert-info">ეს ელფოსტა უკვე რეგისტრირებულია — შეიყვანეთ პაროლი და შედით.</div>`;
+          $("inPassword").focus();
+          return;
+        }
+        $("authMsg").innerHTML = `<div class="alert alert-err">${esc(err.message)}</div>`;
+      } finally {
+        authBusy = false;
+        btn.disabled = false;
+      }
+    }
+
+    async function onLogout() {
+      try { await req("/api/auth/logout", "POST"); } catch (_) {}
+      state = null; rescheduleOut = null; activeRescheduleDays = []; absList = []; boardRows = [];
+      renderAll();
+      window.scrollTo({ top: 0 });
+    }
+
+    function toggleChips() {
+      const c = $("chatChips");
+      if (!c) return;
+      c.hidden = false;
+      c.style.display = c.style.display === "none" ? "" : "none";
+    }
+
+    function renderMock() {
+      const el = $("mockGrid");
+      if (!el) return;
+      const days = ["ორშ", "სამ", "ოთხ", "ხუთ", "პარ"];
+      const grid = [
+        ["მათემატიკა", "ქართული", "ინგლისური", "ისტორია", "ფიზკულტურა"],
+        ["ინგლისური", "მათემატიკა", "ფიზკულტურა", "ბუნებ.", "ისტორია"],
+        ["ბუნებ.", "ისტორია", "მათემატიკა", "ხელოვნება", "ქართული"],
+        ["ისტორია", "ფიზკულტურა", "ხელოვნება", "ინგლისური", "მათემატიკა"],
+        ["ხელოვნება", "ინგლისური", "ბუნებ.", "მათემატიკა", "ბუნებ."]
+      ];
+      let html = "";
+      for (let d = 0; d < 5; d++) {
+        html += `<div><div class="mock-day">${days[d]}</div>` +
+          grid.map((row, idx) => `<div class="lesson" style="${lessonStyle(row[d])}margin-bottom:8px;"><b>${row[d]}</b><span>№${idx + 1}</span></div>`).join("") + `</div>`;
+      }
+      el.innerHTML = html;
+    }
+
+    function renderFaq() {
+      const el = $("faqOut");
+      if (!el) return;
+      el.innerHTML = FAQS.map(([q, a], i) => `
+        <div class="faq-item" id="faq${i}">
+          <button class="faq-q" onclick="document.getElementById('faq${i}').classList.toggle('open')">${esc(q)}<span class="plus">+</span></button>
+          <div class="faq-a">${esc(a)}</div>
+        </div>`).join("");
+    }
+
+    const lim = n => n >= 999 ? "ულიმიტო" : String(n);
+
+    function renderPlans() {
+      const plansEl = $("plansOut");
+      if (!plansEl) return;
+      const plans = ((state && state.plans) || plansPublic).filter(p => p.id !== "school");
+      const cur = isAuthed() ? state.user.planId : null;
+      plansEl.innerHTML = plans.map(p => {
+        const isCur = p.id === cur;
+        let action;
+        if (!isAuthed()) action = `<button class="btn btn-primary btn-pill btn-block" onclick="openAuth('signup')">${p.price_gel ? "დაწყება" : "დაიწყეთ უფასოდ"}</button>`;
+        else if (isCur) action = `<button class="btn btn-outline btn-pill btn-block" disabled>მიმდინარე პაკეტი</button>`;
+        else action = `<button class="btn btn-primary btn-pill btn-block" onclick="pickPlan('${esc(p.id)}')">არჩევა</button>`;
+        return `<div class="plan ${isCur ? "current" : ""}">
+          <div class="plan-head"><span class="plan-ico">${PLAN_ICONS[p.id] || PLAN_ICONS.pro}</span>${esc(p.name)}${isCur ? `<span class="tag">აქტიური</span>` : ""}</div>
+          <p class="plan-desc">${esc(PLAN_DESC[p.id] || "")}</p>
+          <div class="plan-price">${esc(p.price_gel)} ₾ <small>${p.price_gel ? "/ წელი" : "უფასო"}</small></div>
+          <div class="plan-sub">${lim(p.max_classes)} კლასი · ${lim(p.max_teachers)} მასწავლებელი</div>
+          <ul>${(p.features || []).map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+          ${action}
+        </div>`;
+      }).join("");
+
+      const compareEl = $("compareOut");
+      if (compareEl) {
+        const by = Object.fromEntries(plans.map(p => [p.id, p]));
+        const f = by.free || plans[0], pr = by.pro || plans[1];
+        const Y = '<span class="yes">✓</span>', N = '<span class="no">—</span>';
+        const row = (label, a, b) => `<tr><td>${label}</td><td>${a}</td><td>${b}</td></tr>`;
+        compareEl.innerHTML = `<table>
+          <thead><tr><th>შესაძლებლობა</th><th>${esc(f.name)}</th><th>${esc(pr.name)}</th></tr></thead>
+          <tbody>
+            <tr class="grp"><td colspan="3">ზომა</td></tr>
+            ${row("კლასები", `<b>${lim(f.max_classes)}</b>`, `<b>${lim(pr.max_classes)}</b>`)}
+            ${row("მასწავლებლები", `<b>${lim(f.max_teachers)}</b>`, `<b>${lim(pr.max_teachers)}</b>`)}
+            <tr class="grp"><td colspan="3">ცხრილი</td></tr>
+            ${row("სამუშაო დღეები და ცხრილის აგება", Y, Y)}
+            ${row("გაცდენების გადანაცვლება", Y, Y)}
+            ${row("დინამიკური ჩანაცვლება", N, Y)}
+            <tr class="grp"><td colspan="3">ანგარიში</td></tr>
+            ${row("რამდენიმე სკოლის მართვა", Y, Y)}
+            ${row("გადახდების სრული ისტორია", Y, Y)}
+          </tbody></table>`;
+      }
+    }
+
+    /* ---------- School board & schedule rendering ---------- */
+    function syncBoardFromState() {
+      const school = state && state.activeSchool;
+      boardRows = school && Array.isArray(school.schedule) ? school.schedule.map(r => ({ ...r })) : [];
+    }
+
+    function extractTeacherSubjects(school, teacherId) {
+      const teachers = school.teachers || [];
+      const target = teachers.find(t => t.id === teacherId);
+      if (!target) return [];
+
+      const rawEntries = teachers
+        .filter(t => t.id === teacherId || t.name.trim().toLowerCase() === target.name.trim().toLowerCase())
+        .map(t => t.subject || "");
+
+      const list = [];
+      for (const entry of rawEntries) {
+        for (const part of String(entry).split(/[,;/|]+/)) {
+          const clean = part.trim();
+          if (clean && !list.some(x => x.toLowerCase() === clean.toLowerCase())) {
+            list.push(clean);
+          }
+        }
+      }
+      return list;
+    }
+
+    function populateSubjectDropdownForTeacher(teacherId, preferredSubject = "") {
+      const school = state && state.activeSchool;
+      const sel = $("cellSubjectSelect");
+      const inp = $("cellSubjectInput");
+      if (!school || !sel || !inp) return;
+
+      const subs = extractTeacherSubjects(school, teacherId);
+      if (subs.length) {
+        sel.innerHTML = subs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("") +
+          `<option value="__custom__">სხვა საგანი...</option>`;
+        const match = subs.find(s => s.toLowerCase() === String(preferredSubject || "").trim().toLowerCase());
+        if (match) {
+          sel.value = match;
+          inp.value = match;
+          inp.hidden = true;
+        } else if (preferredSubject) {
+          sel.value = "__custom__";
+          inp.value = preferredSubject;
+          inp.hidden = false;
+        } else {
+          sel.value = subs[0];
+          inp.value = subs[0];
+          inp.hidden = true;
+        }
+      } else {
+        sel.innerHTML = `<option value="__custom__">სხვა საგანი...</option>`;
+        sel.value = "__custom__";
+        inp.value = preferredSubject || "";
+        inp.hidden = false;
+      }
+    }
+
+    function onCellTeacherChange() {
+      const teacherId = $("cellTeacherSelect").value;
+      populateSubjectDropdownForTeacher(teacherId, "");
+    }
+
+    function onCellSubjectSelectChange() {
+      const val = $("cellSubjectSelect").value;
+      const inp = $("cellSubjectInput");
+      if (val === "__custom__") {
+        inp.hidden = false;
+        inp.value = "";
+        inp.focus();
+      } else {
+        inp.hidden = true;
+        inp.value = val;
+      }
+    }
+
+    function openCellModal(day, period, gradeName) {
+      const school = state && state.activeSchool;
+      if (!school) return;
+      if (!school.teachers.length) {
+        setNotice("ჯერ დაამატეთ მინიმუმ ერთი მასწავლებელი.", "err");
+        return;
+      }
+      editingSlot = { day, period, gradeName };
+      const existing = boardRows.find(r => r.day === day && r.period === period && r.gradeName === gradeName);
+      $("cellModalTitle").textContent = `${gradeName} კლასი — ${day}, №${period}`;
+      $("cellModalSub").textContent = "ჯერ აირჩიეთ მასწავლებელი, შემდეგ კი მისი საგანი ჩამოსაშლელი სიიდან.";
+      $("cellModalErr").innerHTML = "";
+
+      const defaultTeacher = existing
+        ? existing.teacherId
+        : (school.teachers[0] ? school.teachers[0].id : "");
+
+      $("cellTeacherSelect").innerHTML = school.teachers.map(t =>
+        `<option value="${esc(t.id)}" ${t.id === defaultTeacher ? "selected" : ""}>${esc(t.name)} — ${esc(t.subject)}</option>`
+      ).join("");
+
+      populateSubjectDropdownForTeacher(defaultTeacher, existing ? existing.subject : "");
+      $("cellModal").hidden = false;
+      setTimeout(() => $("cellTeacherSelect").focus(), 20);
+    }
+
+    function closeCellModal() {
+      if ($("cellModal")) $("cellModal").hidden = true;
+      editingSlot = null;
+    }
+
+    function checkTeacherConflict(day, period, gradeName, teacherId) {
+      return boardRows.find(r =>
+        r.day === day &&
+        r.period === period &&
+        r.gradeName !== gradeName &&
+        r.teacherId === teacherId
+      );
+    }
+
+    function onSaveCellModal(e) {
+      e.preventDefault();
+      if (!editingSlot || !state || !state.activeSchool) return;
+      const { day, period, gradeName } = editingSlot;
+      const teacherId = $("cellTeacherSelect").value;
+      const selVal = $("cellSubjectSelect").value;
+      const customVal = $("cellSubjectInput").value.trim();
+      const subject = selVal === "__custom__" ? customVal : (customVal || selVal);
+      const teacherObj = state.activeSchool.teachers.find(t => t.id === teacherId);
+
+      if (!subject || !teacherObj) {
+        $("cellModalErr").innerHTML = `<div class="alert alert-err">აირჩიეთ მასწავლებელი და საგანი.</div>`;
+        return;
+      }
+
+      const conflict = checkTeacherConflict(day, period, gradeName, teacherId);
+      if (conflict) {
+        $("cellModalErr").innerHTML = `<div class="alert alert-err">${esc(teacherObj.name)} უკვე დგას ${esc(conflict.gradeName)} კლასში (${esc(day)}, №${period}).</div>`;
+        return;
+      }
+
+      boardRows = boardRows.filter(r => !(r.day === day && r.period === period && r.gradeName === gradeName));
+      boardRows.push({
+        day,
+        period,
+        gradeName,
+        subject,
+        lessonId: `M_${day}_${period}_${gradeName}`,
+        teacherId,
+        teacher: teacherObj.name,
+        isSubstitute: false,
+        note: "ძირითადი"
+      });
+
+      closeCellModal();
+      renderApp();
+      setNotice("უჯრა განახლდა. ცვლილებების ბაზაში შესანახად დააჭირეთ „ცხრილის შენახვას“.", "info");
+    }
+
+    function onClearCellModal() {
+      if (!editingSlot) return;
+      const { day, period, gradeName } = editingSlot;
+      boardRows = boardRows.filter(r => !(r.day === day && r.period === period && r.gradeName === gradeName));
+      closeCellModal();
+      renderApp();
+      setNotice("უჯრა გასუფთავდა.", "info");
+    }
+
+    async function onSaveBoard() {
+      try {
+        state = await req("/api/schedule/save", "POST", { rows: boardRows });
+        syncBoardFromState();
+        rescheduleOut = null;
+        activeRescheduleDays = [];
+        renderAll();
+        if (state.checks && !state.checks.ok) {
+          setNotice("ცხრილი შეინახა, მაგრამ ვალიდაციამ აჩვენა: " + state.checks.issues.join("; "), "err");
+        } else {
+          setNotice("ცხრილი წარმატებით შეინახა ბაზაში.");
+        }
+      } catch (err) {
+        setNotice(err.message, "err");
+      }
+    }
+
+    function renderSchoolBoard(school, mode) {
+      const grades = sortClasses(school.grades || []);
+      const days = school.weekdays && school.weekdays.length ? school.weekdays : DAYS;
+
+      if (!grades.length) {
+        return `<div class="alert alert-info" style="margin:0;">ჯერ დაამატეთ კლასები (მაგ: Iა, Iბ, IIა), რათა გამოჩნდეს კლასების სვეტები ცხრილში.</div>`;
+      }
+
+      if (mode === "list") {
+        const sorted = [...boardRows].sort((a, b) => {
+          const da = days.indexOf(a.day), db = days.indexOf(b.day);
+          if (da !== db) return (da === -1 ? 99 : da) - (db === -1 ? 99 : db);
+          if (a.period !== b.period) return a.period - b.period;
+          const ka = classSortKey(a.gradeName), kb = classSortKey(b.gradeName);
+          if (ka[0] !== kb[0]) return ka[0] - kb[0];
+          if (ka[1] !== kb[1]) return ka[1] - kb[1];
+          return ka[2].localeCompare(kb[2], "ka");
+        });
+        if (!sorted.length) {
+          return `<div class="alert alert-info" style="margin:0;">ცხრილში ჩანაწერები ჯერ არ არის. გადადით „დაფა (მატრიცა)“ ხედზე და დააჭირეთ უჯრებს.</div>`;
+        }
+        return `<div class="table-wrap"><table class="data"><thead><tr><th>დღე</th><th>№</th><th>კლასი</th><th>საგანი</th><th>მასწავლებელი</th><th>სტატუსი</th></tr></thead><tbody>` +
+          sorted.map(r => `<tr><td>${esc(r.day)}</td><td>№${esc(r.period)}</td><td><b>${esc(r.gradeName)}</b></td><td>${esc(r.subject)}</td><td>${esc(r.teacher)}</td>
+            <td>${r.isSubstitute ? `<span class="sub-pill">${esc(r.note || "ჩანაცვლება")}</span>` : "ძირითადი"}</td></tr>`).join("") +
+          `</tbody></table></div>`;
+      }
+
+      let html = `<div class="table-wrap"><table class="data"><thead><tr><th>დღე / №</th>${grades.map(g => `<th>${esc(g)}</th>`).join("")}</tr></thead><tbody>`;
+      for (const d of days) {
+        html += `<tr class="day-band"><td colspan="${grades.length + 1}">${esc(d)}</td></tr>`;
+        for (const p of PERIODS) {
+          html += `<tr><td class="slot-slot">№ ${p}</td>`;
+          for (const g of grades) {
+            const hit = boardRows.find(r => r.day === d && r.period === p && r.gradeName === g);
+            if (hit) {
+              html += `<td>
+                <button type="button" class="board-cell filled" style="${lessonStyle(hit.subject)}" onclick="openCellModal('${esc(d)}', ${p}, '${esc(g)}')">
+                  <b>${esc(hit.subject)}</b>
+                  <span>${esc(hit.teacher)}</span>
+                  ${hit.isSubstitute ? `<span class="sub-pill">ჩანაც.</span>` : ""}
+                </button>
+              </td>`;
+            } else {
+              html += `<td>
+                <button type="button" class="board-cell" onclick="openCellModal('${esc(d)}', ${p}, '${esc(g)}')">
+                  <span class="add-hint">+ მასწ. / საგანი</span>
+                </button>
+              </td>`;
+            }
+          }
+          html += `</tr>`;
+        }
+      }
+      return html + `</tbody></table></div>`;
+    }
+
+    function renderListView(rows, daysList) {
+      const allowedDays = Array.isArray(daysList) && daysList.length ? daysList : DAYS;
+      const filtered = (rows || []).filter(r => allowedDays.includes(r.day));
+      if (!filtered.length) {
+        return `<div class="alert alert-info" style="margin:0;">მითითებული დღისთვის ჩანაწერები არ მოიძებნა.</div>`;
+      }
+
+      const sorted = [...filtered].sort((a, b) => {
+        const tCmp = String(a.teacher || "").localeCompare(String(b.teacher || ""), "ka");
+        if (tCmp !== 0) return tCmp;
+
+        const da = allowedDays.indexOf(a.day);
+        const db = allowedDays.indexOf(b.day);
+        if (da !== db) return (da === -1 ? 99 : da) - (db === -1 ? 99 : db);
+
+        if (Number(a.period) !== Number(b.period)) {
+          return Number(a.period) - Number(b.period);
+        }
+
+        const ka = classSortKey(a.gradeName);
+        const kb = classSortKey(b.gradeName);
+        if (ka[0] !== kb[0]) return ka[0] - kb[0];
+        if (ka[1] !== kb[1]) return ka[1] - kb[1];
+        return ka[2].localeCompare(kb[2], "ka");
+      });
+
+      let html = `<div class="table-wrap"><table class="data"><thead><tr><th>გაკვეთილი (№)</th><th>დღე</th><th>კლასი</th><th>საგანი</th><th>სტატუსი</th></tr></thead><tbody>`;
+      let currentTeacher = null;
+
+      for (const r of sorted) {
+        const teacherName = r.teacher || "უცნობი მასწავლებელი";
+        if (teacherName !== currentTeacher) {
+          currentTeacher = teacherName;
+          html += `<tr class="day-band"><td colspan="5">${esc(currentTeacher)}</td></tr>`;
+        }
+        html += `<tr>
+          <td><b>№${esc(r.period)}</b></td>
+          <td>${esc(r.day)}</td>
+          <td><b>${esc(r.gradeName)}</b></td>
+          <td>${esc(r.subject)}</td>
+          <td>${r.isSubstitute ? `<span class="sub-pill">${esc(r.note || "ჩანაცვლება")}</span>` : "ძირითადი"}</td>
+        </tr>`;
+      }
+
+      return html + `</tbody></table></div>`;
+    }
+
+    function setView(mode) { viewMode = mode; renderApp(); }
+
+    /* ---------- App actions ---------- */
+    const sid = () => state.activeSchool.id;
+    async function act(fn, okMsg) {
+      try {
+        state = await fn();
+        syncBoardFromState();
+        if (okMsg) setNotice(okMsg);
+        renderAll();
+      } catch (err) {
+        setNotice(err.message, "err");
+      }
+    }
+    function onSchoolChange(id) { rescheduleOut = null; activeRescheduleDays = []; absList = []; act(() => req("/api/schools/active", "POST", { school_id: Number(id) })); }
+    function toggleDay(d) { draftDays = draftDays.includes(d) ? draftDays.filter(x => x !== d) : [...draftDays, d]; renderWeekdays(); }
+    function onSaveWeekdays() { act(() => req("/api/weekdays", "POST", { school_id: sid(), weekdays: draftDays }), "სამუშაო დღეები შეინახა."); }
+    function onAddGrade(e) { e.preventDefault(); const name = $("inGrade").value.trim(); act(async () => { const s = await req("/api/grades", "POST", { school_id: sid(), name }); $("inGrade").value = ""; return s; }, "კლასი დაემატა."); }
+    function onDelGrade() { act(() => req("/api/grades", "DELETE", { school_id: sid(), name: $("selDelGrade").value }), "კლასი წაიშალა."); }
+    function onAddTeacher(e) {
+      e.preventDefault();
+      const name = $("inTeacherName").value.trim(), subject = $("inTeacherSub").value.trim();
+      act(async () => { const s = await req("/api/teachers", "POST", { school_id: sid(), name, subject }); $("inTeacherName").value = ""; $("inTeacherSub").value = ""; return s; }, "მასწავლებელი დაემატა.");
+    }
+    function onDelTeacher() { act(() => req("/api/teachers", "DELETE", { school_id: sid(), teacher_id: $("selDelTeacher").value }), "მასწავლებელი წაიშალა."); }
+    function toggleLessonDay(d) { draftLessonDays = draftLessonDays.includes(d) ? draftLessonDays.filter(x => x !== d) : [...draftLessonDays, d]; renderLessonDays(); }
+    function onAddLesson(e) {
+      e.preventDefault();
+      const body = { school_id: sid(), grade_name: $("selLessonGrade").value, subject: $("inLessonSub").value.trim(),
+        count: Number($("inLessonCount").value || 1), teacher_id: $("selLessonTeacher").value, preferred_days: [...draftLessonDays] };
+      act(async () => { const s = await req("/api/lessons", "POST", body); draftLessonDays = []; $("inLessonSub").value = ""; $("inLessonCount").value = "2"; return s; }, "გაკვეთილი დაემატა.");
+    }
+    function onDelLesson() { act(() => req("/api/lessons", "DELETE", { school_id: sid(), lesson_id: $("selDelLesson").value }), "გაკვეთილი წაიშალა."); }
+
+    async function onGenerate() {
+      try {
+        if (boardRows.length && !confirm("არსებული ცხრილი ჩანაცვლდება ავტომატურად აგებულით. გავაგრძელოთ?")) return;
+        state = await req("/api/schedule/generate", "POST", {});
+        syncBoardFromState();
+        rescheduleOut = null; activeRescheduleDays = []; absList = [];
+        renderAll(); setNotice("ცხრილი შედგა და შეინახა ბაზაში.");
+        if (!state.checks?.ok) setNotice("ცხრილი შედგა, მაგრამ: " + state.checks.issues.join("; "), "err");
+        scrollToId("secSchedule");
+      } catch (err) { setNotice(err.message, "err"); }
+    }
+
+    function toggleAbsDay(d) { draftAbsDays = draftAbsDays.includes(d) ? draftAbsDays.filter(x => x !== d) : [...draftAbsDays, d]; renderAbsence(); }
+    function onAddAbsence() {
+      const tid = $("absentSelect").value;
+      if (!tid) return setNotice("აირჩიეთ მასწავლებელი.", "err");
+      absList = absList.filter(a => a.teacher_id !== tid);
+      absList.push({ teacher_id: tid, days: [...draftAbsDays] });
+      draftAbsDays = []; $("absentSelect").value = "";
+      renderAbsence();
+    }
+    function onRemoveAbsence(tid) { absList = absList.filter(a => a.teacher_id !== tid); renderAbsence(); }
+    function renderAbsence() {
+      const school = state.activeSchool;
+      const days = school.weekdays || DAYS;
+      if ($("absDaysBox")) {
+        $("absDaysBox").innerHTML = days.map(d => `<span class="chip ${draftAbsDays.includes(d) ? "active" : ""}" onclick="toggleAbsDay('${d}')">${d}</span>`).join("");
+      }
+      const tMap = Object.fromEntries(school.teachers.map(t => [t.id, t.name]));
+      if ($("absList")) {
+        $("absList").innerHTML = absList.length
+          ? absList.map(a => `<span class="chip active">${esc(tMap[a.teacher_id] || a.teacher_id)} — ${a.days.length ? esc(a.days.join(", ")) : "ყველა დღე"}
+              <b style="margin-left:6px;cursor:pointer;" onclick="onRemoveAbsence('${esc(a.teacher_id)}')">×</b></span>`).join("")
+          : `<span class="empty" style="padding:0;">არმყოფები ჯერ არ არის დამატებული.</span>`;
+      }
+    }
+    async function onReschedule() {
+      const extra_text = $("absenceNote").value.trim();
+      const pending = $("absentSelect").value;
+      const list = [...absList];
+      if (pending && !list.some(a => a.teacher_id === pending)) {
+        list.push({ teacher_id: pending, days: [...draftAbsDays] });
+      }
+      const pickedDays = [...new Set(list.flatMap(a => a.days || []))];
+      activeRescheduleDays = pickedDays;
+      try {
+        rescheduleOut = await req("/api/schedule/reschedule", "POST", {
+          absences: list,
+          extra_text,
+          save: $("absSave").checked
+        });
+        if (rescheduleOut.saved) {
+          state = await req("/api/state");
+          syncBoardFromState();
+          absList = [];
+          draftAbsDays = [];
+        }
+        renderAll();
+        setNotice(
+          rescheduleOut.saved
+            ? "ცხრილი გადაიწყო და შეინახა."
+            : "ცხრილი გადაიწყო" + (pickedDays.length ? ` (${pickedDays.join(", ")})` : "") + "."
+        );
+      } catch (err) { setNotice(err.message, "err"); }
+    }
+    function pickPlan(id) {
+      $("selPlan").value = id;
+      $("checkoutBlock").scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => $("inCard").focus({ preventScroll: true }), 500);
+    }
+    function onCheckout(e) {
+      e.preventDefault();
+      const plan_id = $("selPlan").value, card_number = $("inCard").value.trim();
+      act(async () => { const s = await req("/api/billing/checkout", "POST", { plan_id, card_number }); $("inCard").value = ""; return s; }, "გადახდა შესრულდა და პაკეტი განახლდა.");
+    }
+
+    /* ---------- Render ---------- */
+    function renderWeekdays() {
+      if ($("weekdaysBox")) {
+        $("weekdaysBox").innerHTML = DAYS.map(d => `<span class="chip ${draftDays.includes(d) ? "active" : ""}" onclick="toggleDay('${d}')">${d}</span>`).join("");
+      }
+    }
+    function renderLessonDays() {
+      const days = state?.activeSchool?.weekdays?.length ? state.activeSchool.weekdays : DAYS;
+      if ($("lessonDaysBox")) {
+        $("lessonDaysBox").innerHTML = days.map(d => `<span class="chip ${draftLessonDays.includes(d) ? "active" : ""}" onclick="toggleLessonDay('${d}')">${d}</span>`).join("");
+      }
+    }
+
+    function renderScheduleArea(school) {
+      const outEl = $("scheduleOut");
+      if (!outEl) return;
+      const wrap = outEl.querySelector(".table-wrap");
+      const prevScrollLeft = wrap ? wrap.scrollLeft : 0;
+
+      const hasGrades = Boolean(school.grades && school.grades.length);
+      if ($("schedTools")) $("schedTools").hidden = !hasGrades;
+      const meta = school.scheduleMeta || {};
+      const stale = meta.stale
+        ? `<div class="alert alert-err">კლასების/გაკვეთილების მონაცემები შეიცვალა — შეამოწმეთ ცხრილი და დააჭირეთ „ცხრილის შენახვას“ ან „ავტო-შედგენას“.</div>` : "";
+      outEl.innerHTML = stale + renderSchoolBoard(school, viewMode);
+
+      const nextWrap = outEl.querySelector(".table-wrap");
+      if (nextWrap && prevScrollLeft > 0) {
+        nextWrap.scrollLeft = prevScrollLeft;
+      }
+    }
+
+    function renderApp() {
+      const u = state.user, school = state.activeSchool;
+      if ($("selSchool")) {
+        $("selSchool").innerHTML = (state.schools || []).map(s =>
+          `<option value="${s.id}" ${school && s.id === school.id ? "selected" : ""}>${esc(s.name)}${s.city ? " (" + esc(s.city) + ")" : ""}</option>`).join("");
+      }
+      if (!school) return;
+
+      const sortedGrades = sortClasses(school.grades);
+      const sortedLessons = [...(school.lessons || [])].sort((a, b) => {
+        const ka = classSortKey(a.gradeName), kb = classSortKey(b.gradeName);
+        if (ka[0] !== kb[0]) return ka[0] - kb[0];
+        if (ka[1] !== kb[1]) return ka[1] - kb[1];
+        return ka[2].localeCompare(kb[2], "ka");
+      });
+
+      draftDays = [...(school.weekdays || DAYS)];
+      renderWeekdays(); renderLessonDays();
+      $("modeMat")?.classList.toggle("on", viewMode === "matrix");
+      $("modeLst")?.classList.toggle("on", viewMode === "list");
+      renderScheduleArea(school);
+
+      const gradeOpts = sortedGrades.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+      if ($("gradesOut")) {
+        $("gradesOut").innerHTML = sortedGrades.length
+          ? sortedGrades.map(g => `<span class="chip active static">${esc(g)}</span>`).join("")
+          : `<span class="empty" style="padding:0;">კლასები ჯერ არ არის.</span>`;
+      }
+      if ($("selDelGrade")) $("selDelGrade").innerHTML = gradeOpts;
+      if ($("selLessonGrade")) $("selLessonGrade").innerHTML = gradeOpts;
+      if ($("delGradeRow")) $("delGradeRow").hidden = !sortedGrades.length;
+
+      if ($("teachersOut")) {
+        $("teachersOut").innerHTML = school.teachers.length
+          ? `<table class="data"><thead><tr><th>სახელი</th><th>საგანი</th></tr></thead><tbody>${school.teachers.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.subject)}</td></tr>`).join("")}</tbody></table>`
+          : `<div class="empty">მასწავლებლები ჯერ არ არის.</div>`;
+      }
+      if ($("selDelTeacher")) $("selDelTeacher").innerHTML = school.teachers.map(t => `<option value="${esc(t.id)}">${esc(t.name)} — ${esc(t.subject)}</option>`).join("");
+      if ($("selLessonTeacher")) $("selLessonTeacher").innerHTML = school.teachers.map(t => `<option value="${esc(t.id)}">${esc(t.name)} (${esc(t.subject)})</option>`).join("");
+      if ($("delTeacherRow")) $("delTeacherRow").hidden = !school.teachers.length;
+      if ($("absentSelect")) {
+        $("absentSelect").innerHTML = `<option value="">— აირჩიეთ მასწავლებელი —</option>` +
+          school.teachers.map(t => `<option value="${esc(t.id)}">${esc(t.name)} (${esc(t.subject)})</option>`).join("");
+      }
+
+      const tMap = Object.fromEntries(school.teachers.map(t => [t.id, t.name]));
+      if ($("lessonsOut")) {
+        $("lessonsOut").innerHTML = sortedLessons.length
+          ? `<table class="data"><thead><tr><th>კლასი</th><th>საგანი</th><th>რაოდ.</th><th>მასწავლებელი</th><th>დღეები</th></tr></thead><tbody>` +
+            sortedLessons.map(l => `<tr><td><b>${esc(l.gradeName)}</b></td><td>${esc(l.subject)}</td><td>${esc(l.count)}</td><td>${esc(tMap[l.teacherId] || l.teacherId)}</td>
+              <td>${esc(l.preferredDays && l.preferredDays.length ? l.preferredDays.join(", ") : "ყველა")}</td></tr>`).join("") + `</tbody></table>`
+          : `<div class="empty">გაკვეთილები ჯერ არ არის.</div>`;
+      }
+      if ($("selDelLesson")) $("selDelLesson").innerHTML = sortedLessons.map(l => `<option value="${esc(l.id)}">${esc(l.gradeName)} — ${esc(l.subject)} (${esc(l.count)})</option>`).join("");
+      if ($("delLessonRow")) $("delLessonRow").hidden = !sortedLessons.length;
+
+      const rawUpd = rescheduleOut ? rescheduleOut.updated : (boardRows || []);
+      const targetDays = activeRescheduleDays.length
+        ? activeRescheduleDays
+        : [...new Set(absList.flatMap(a => a.days || []))];
+
+      const upd = targetDays.length
+        ? (rawUpd || []).filter(r => targetDays.includes(r.day))
+        : (rawUpd || []);
+
+      if ($("updTitle")) {
+        $("updTitle").textContent = targetDays.length
+          ? `გადანაცვლებული ცხრილი — ${targetDays.join(", ")}`
+          : "გადანაცვლებული ცხრილი";
+      }
+      if ($("updOut")) $("updOut").innerHTML = renderListView(upd, targetDays.length ? targetDays : DAYS);
+      renderAbsence();
+      let note = "";
+      if (rescheduleOut) {
+        const ok = rescheduleOut.checks && rescheduleOut.checks.ok;
+        note = `<div class="alert ${ok ? "alert-ok" : "alert-err"}"><b>${ok ? "✓ ვალიდაცია გავიდა:" : "პრობლემები:"}</b> ${esc(rescheduleOut.summary)}` +
+          (ok ? "" : "<br>" + (rescheduleOut.checks?.issues || []).map(esc).join("<br>")) + `</div>`;
+      } else if (school.scheduleMeta && school.scheduleMeta.absences && school.scheduleMeta.absences.length) {
+        note = `<div class="alert alert-info">მიმდინარე ცხრილი უკვე გადაწყობილია არმყოფების გათვალისწინებით.</div>`;
+      }
+      if ($("rescheduleNote")) $("rescheduleNote").innerHTML = note;
+
+      if ($("selPlan")) {
+        $("selPlan").innerHTML = state.plans.filter(p => p.id !== "school").map(p => `<option value="${esc(p.id)}" ${p.id === u.planId ? "selected" : ""}>${esc(p.name)} — ${esc(p.price_gel)} ₾</option>`).join("");
+      }
+      const pays = state.payments || [];
+      if ($("paymentsOut")) {
+        $("paymentsOut").innerHTML = pays.length
+          ? `<table class="data"><thead><tr><th>პაკეტი</th><th>თანხა</th><th>ბარათი</th><th>სტატუსი</th></tr></thead><tbody>` +
+            pays.map(pm => `<tr><td>${esc(pm.plan_id.toUpperCase())}</td><td>${esc(pm.amount_gel)} ₾</td><td>•••• ${esc(pm.card_last4)}</td><td>${esc(pm.status)}</td></tr>`).join("") + `</tbody></table>`
+          : `<div class="empty">გადახდები ჯერ არ არის.</div>`;
+      }
+    }
+
+    function renderAll() {
+      const authed = isAuthed();
+      if ($("guestPages")) $("guestPages").hidden = authed;
+      if ($("appPages")) $("appPages").hidden = !authed;
+      if ($("checkoutBlock")) $("checkoutBlock").hidden = !authed;
+      if ($("bannerOut")) $("bannerOut").hidden = authed;
+      if ($("ctaSection")) $("ctaSection").hidden = authed;
+      if ($("chatChips")) $("chatChips").hidden = authed;
+      if (authed) renderApp();
+      if ($("secAbsence")) $("secAbsence").hidden = !(authed && hasSchedule());
+      renderNav();
+      renderPlans();
+    }
+
+    /* ---------- Boot ---------- */
+    (async function boot() {
+      renderMock(); renderFaq(); setAuthMode("login");
+      try {
+        const res = await fetch("/api/state", { credentials: "include" });
+        const data = await res.json().catch(() => ({}));
+        if (data.plans && data.plans.length) plansPublic = data.plans;
+        state = res.ok ? data : null;
+        if (state && state.authenticated) syncBoardFromState();
+      } catch (_) { state = null; }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
